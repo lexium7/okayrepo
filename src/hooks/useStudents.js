@@ -6,12 +6,16 @@ const STUDENTS_COLLECTION = 'students';
 
 // Un documento por alumno (nunca un blob gigante) para que dos escrituras
 // simultáneas de dos dispositivos distintos no se pisen entre sí.
-export function useStudents() {
+export function useStudents(enabled = true) {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // Esperar a la sesión anónima: si se suscribe antes, Firestore rechaza
+    // la lectura (permission-denied) y la app muestra "Error al cargar los datos".
+    if (!enabled) return undefined;
+    setError(null);
     const unsubscribe = onSnapshot(
       collection(db, STUDENTS_COLLECTION),
       (snapshot) => {
@@ -24,7 +28,7 @@ export function useStudents() {
       }
     );
     return unsubscribe;
-  }, []);
+  }, [enabled]);
 
   return { students, loading, error };
 }

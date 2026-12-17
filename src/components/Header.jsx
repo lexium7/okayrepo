@@ -4,7 +4,7 @@ const TABS = [
   { key: 'agregar', label: 'Agregar' },
 ];
 
-export function Header({ count, view, onChangeView }) {
+export function Header({ count, view, onChangeView, dias, dia, conteo, onChangeDia }) {
   return (
     <>
       <div className="header">
@@ -12,6 +12,17 @@ export function Header({ count, view, onChangeView }) {
         <h1>Orden de graduados</h1>
         <div className="sub">
           {count} registro{count === 1 ? '' : 's'} capturado{count === 1 ? '' : 's'} · en vivo
+        </div>
+        <div className="day-switch">
+          {dias.map((d) => (
+            <button
+              key={d.key}
+              className={`day-pill${dia === d.key ? ' active' : ''}`}
+              onClick={() => onChangeDia(d.key)}
+            >
+              {d.label} <span className="day-count">{conteo[d.key] || 0}</span>
+            </button>
+          ))}
         </div>
       </div>
       <div className="tabs">

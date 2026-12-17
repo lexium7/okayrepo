@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Header } from './components/Header';
 import { Toast } from './components/Toast';
 import { SiguienteView } from './views/SiguienteView';
@@ -6,6 +6,8 @@ import { ListaView } from './views/ListaView';
 import { FormView } from './views/FormView';
 import { useStudents } from './hooks/useStudents';
 import { usePointer } from './hooks/usePointer';
+import { useDia } from './hooks/useDia';
+import { DIAS, DIA_OTROS, diaDe } from './lib/constants';
 import { sortedStudents } from './lib/seatOrder';
 import { newStudentId, saveStudent, deleteStudent } from './lib/studentsApi';
 import { ensureAuth } from './firebase';
@@ -16,8 +18,15 @@ export default function App() {
   const [view, setView] = useState('siguiente');
   const [editingId, setEditingId] = useState(null);
   const [toast, setToast] = useState('');
-  const [pointerIndex, setPointerIndex] = usePointer();
-  const { students, loading, error } = useStudents();
+  const [dia, setDia] = useDia();
+  const [pointerIndex, setPointerIndex] = usePointer(dia);
+  const { students, loading, error } = useStudents(authReady);
+
+  const conteo = useMemo(() => {
+    const c = {};
+    for (const s of students) c[diaDe(s)] = (c[diaDe(s)] || 0) + 1;
+    return c;
+  }, [students]);
 
   useEffect(() => {
     ensureAuth()
@@ -45,6 +54,7 @@ export default function App() {
       const recordId = id || newStudentId();
       await saveStudent(recordId, fields, photoFile);
       showToast('Guardado ✓');
+      if (fields.dia && fields.dia !== dia) setDia(fields.dia);
       setEditingId(null);
       setView('lista');
     } catch {
@@ -81,12 +91,23 @@ export default function App() {
     return <div className="loading-msg">Error al cargar los datos. Revisa tu conexión.</div>;
   }
 
-  const list = sortedStudents(students);
+  const list = sortedStudents(students.filter((s) => diaDe(s) === dia));
+  const diasVisibles = conteo[DIA_OTROS] || dia === DIA_OTROS
+    ? [...DIAS, { key: DIA_OTROS, label: 'Otros' }]
+    : DIAS;
   const editingStudent = editingId ? students.find((s) => s.id === editingId) : null;
 
   return (
     <>
-      <Header count={students.length} view={view} onChangeView={handleChangeView} />
+      <Header
+        count={list.length}
+        view={view}
+        onChangeView={handleChangeView}
+        dias={diasVisibles}
+        dia={dia}
+        conteo={conteo}
+        onChangeDia={(d) => { setDia(d); setEditingId(null); }}
+      />
       <div className="view">
         {view === 'siguiente' && (
           <SiguienteView list={list} pointerIndex={pointerIndex} setPointerIndex={setPointerIndex} />
@@ -95,6 +116,7 @@ export default function App() {
         {view === 'agregar' && (
           <FormView
             editingStudent={editingStudent}
+            defaultDia={dia === DIA_OTROS ? '' : dia}
             onSave={handleSave}
             onCancel={handleCancel}
             onDelete={handleDelete}

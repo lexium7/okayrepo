@@ -1,24 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
-import { SERVICIOS } from '../lib/constants';
+import { SERVICIOS, REGISTRADORES, DIAS } from '../lib/constants';
+import { PhotoCropper } from '../components/PhotoCropper';
 
-function emptyDraft() {
+function emptyDraft(defaultDia) {
   return {
     nombre: '', apellido: '', fila: '', numero: '',
     carrera: '', whatsappAlumno: '', whatsappContrata: '',
     servicio: 'rafaga_basica', pago: 'efectivo',
+    dia: defaultDia || '', registradoPor: '',
   };
 }
 
-export function FormView({ editingStudent, onSave, onCancel, onDelete }) {
-  const [draft, setDraft] = useState(() => editingStudent ? { ...editingStudent } : emptyDraft());
+export function FormView({ editingStudent, defaultDia, onSave, onCancel, onDelete }) {
+  const [draft, setDraft] = useState(() => editingStudent ? { ...editingStudent } : emptyDraft(defaultDia));
   const [photoFile, setPhotoFile] = useState(null);
+  // Foto original tal como salió de la cámara/galería, para poder re-ajustarla.
+  const [rawPhoto, setRawPhoto] = useState(null);
+  const [cropping, setCropping] = useState(false);
   const [photoPreview, setPhotoPreview] = useState(editingStudent?.fotoURL || '');
   const [saving, setSaving] = useState(false);
   const objectUrlRef = useRef(null);
 
   useEffect(() => {
-    setDraft(editingStudent ? { ...editingStudent } : emptyDraft());
+    setDraft(editingStudent ? { ...editingStudent } : emptyDraft(defaultDia));
     setPhotoFile(null);
+    setRawPhoto(null);
+    setCropping(false);
     setPhotoPreview(editingStudent?.fotoURL || '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editingStudent?.id]);
@@ -31,13 +38,21 @@ export function FormView({ editingStudent, onSave, onCancel, onDelete }) {
     setDraft((d) => ({ ...d, [field]: value }));
   }
 
-  function handlePhoto(file) {
+  function handlePhoto(input) {
+    const file = input.files[0];
+    input.value = ''; // permite volver a elegir la misma foto
     if (!file) return;
+    setRawPhoto(file);
+    setCropping(true);
+  }
+
+  function handleCropped(blob) {
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
-    const url = URL.createObjectURL(file);
+    const url = URL.createObjectURL(blob);
     objectUrlRef.current = url;
-    setPhotoFile(file);
+    setPhotoFile(blob);
     setPhotoPreview(url);
+    setCropping(false);
   }
 
   async function handleSave() {
@@ -47,6 +62,14 @@ export function FormView({ editingStudent, onSave, onCancel, onDelete }) {
     }
     if (!draft.fila || draft.numero === '' || draft.numero === null) {
       alert('Falta el asiento (fila y número).');
+      return;
+    }
+    if (!draft.dia) {
+      alert('Falta el día de la ceremonia.');
+      return;
+    }
+    if (!editingStudent && !draft.registradoPor) {
+      alert('Falta quién registró.');
       return;
     }
     setSaving(true);
@@ -72,10 +95,31 @@ export function FormView({ editingStudent, onSave, onCancel, onDelete }) {
         <button type="button" onClick={() => document.getElementById('fileCamera').click()}>📷 Tomar foto</button>
         <button type="button" onClick={() => document.getElementById('fileGallery').click()}>🖼️ Elegir de galería</button>
       </div>
+      {rawPhoto && (
+        <button type="button" className="btn-adjust" onClick={() => setCropping(true)}>✂️ Ajustar foto</button>
+      )}
       <input type="file" id="fileCamera" accept="image/*" capture="environment" style={{ display: 'none' }}
-        onChange={(e) => handlePhoto(e.target.files[0])} />
+        onChange={(e) => handlePhoto(e.target)} />
       <input type="file" id="fileGallery" accept="image/*" style={{ display: 'none' }}
-        onChange={(e) => handlePhoto(e.target.files[0])} />
+        onChange={(e) => handlePhoto(e.target)} />
+      {cropping && rawPhoto && (
+        <PhotoCropper file={rawPhoto} onDone={handleCropped} onCancel={() => setCropping(false)} />
+      )}
+
+      <div className="field">
+        <label>Día de ceremonia</label>
+        <div className="radio-group">
+          {DIAS.map((d) => (
+            <div
+              key={d.key}
+              className={`radio-pill${draft.dia === d.key ? ' selected' : ''}`}
+              onClick={() => setField('dia', d.key)}
+            >
+              {d.label}
+            </div>
+          ))}
+        </div>
+      </div>
 
       <div className="field-row">
         <div className="field">
@@ -142,6 +186,21 @@ export function FormView({ editingStudent, onSave, onCancel, onDelete }) {
               onClick={() => setField('pago', key)}
             >
               {key === 'tarjeta' ? 'Tarjeta' : 'Efectivo'}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="field">
+        <label>Registró</label>
+        <div className="radio-group">
+          {Object.entries(REGISTRADORES).map(([key, label]) => (
+            <div
+              key={key}
+              className={`radio-pill${draft.registradoPor === key ? ' selected' : ''}`}
+              onClick={() => setField('registradoPor', key)}
+            >
+              {label}
             </div>
           ))}
         </div>

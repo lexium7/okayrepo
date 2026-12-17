@@ -1,5 +1,5 @@
 import { SeatBadge } from '../components/SeatBadge';
-import { SERVICIOS, initials } from '../lib/constants';
+import { SERVICIOS, REGISTRADORES, initials } from '../lib/constants';
 
 export function SiguienteView({ list, pointerIndex, setPointerIndex }) {
   if (list.length === 0) {
@@ -36,6 +36,9 @@ export function SiguienteView({ list, pointerIndex, setPointerIndex }) {
         </div>
         <div className="contact-row"><b>Alumno:</b> {cur.whatsappAlumno || '—'}</div>
         <div className="contact-row"><b>Contrata:</b> {cur.whatsappContrata || '—'}</div>
+        {cur.registradoPor && (
+          <div className="contact-row"><b>Registró:</b> {REGISTRADORES[cur.registradoPor] || cur.registradoPor}</div>
+        )}
         <div className="nav-buttons">
           <button
             className="btn-prev"

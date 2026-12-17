@@ -7,3 +7,20 @@ export const SERVICIOS = {
 export function initials(s) {
   return ((s.nombre || '?')[0] || '?').toUpperCase() + ((s.apellido || '')[0] || '').toUpperCase();
 }
+
+// Quién capturó el registro (cambia según el evento).
+export const REGISTRADORES = {
+  dany: 'Dany',
+  tania: 'Tania',
+};
+
+// Días de ceremonia. Los registros sin día (ej. eventos anteriores) quedan en "Otros".
+export const DIAS = [
+  { key: '2026-12-17', label: '17 dic' },
+  { key: '2026-12-18', label: '18 dic' },
+];
+export const DIA_OTROS = 'otros';
+
+export function diaDe(s) {
+  return DIAS.some((d) => d.key === s.dia) ? s.dia : DIA_OTROS;
+}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { SeatBadge } from '../components/SeatBadge';
-import { SERVICIOS, initials } from '../lib/constants';
+import { SERVICIOS, REGISTRADORES, initials } from '../lib/constants';
 
 export function ListaView({ list, onEdit }) {
   const [query, setQuery] = useState('');
@@ -40,7 +40,8 @@ export function ListaView({ list, onEdit }) {
                 <SeatBadge fila={s.fila} numero={s.numero} />
                 <div className="info">
                   <div className="name">{s.nombre} {s.apellido}</div>
-                  <div className="meta">{s.carrera || 'Sin carrera'} · {SERVICIOS[s.servicio] || ''}</div>
+                  <div className="meta">{s.carrera || 'Sin carrera'} · {SERVICIOS[s.servicio] || ''}
+                    {s.registradoPor ? ` · ${REGISTRADORES[s.registradoPor] || s.registradoPor}` : ''}</div>
                 </div>
               </div>
             </div>

@@ -36,6 +36,8 @@ export async function saveStudent(id, fields, photoFile) {
     whatsappContrata: fields.whatsappContrata || '',
     servicio: fields.servicio,
     pago: fields.pago,
+    dia: fields.dia || '',
+    registradoPor: fields.registradoPor || '',
     updatedAt: serverTimestamp(),
   };
 

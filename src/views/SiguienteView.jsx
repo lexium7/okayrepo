@@ -1,5 +1,5 @@
 import { SeatBadge } from '../components/SeatBadge';
-import { SERVICIOS, REGISTRADORES, pagoEstadoLabel, initials } from '../lib/constants';
+import { SERVICIOS, REGISTRADORES, pagoEstadoLabel, waLink, initials } from '../lib/constants';
 
 export function SiguienteView({ list, pointerIndex, setPointerIndex }) {
   if (list.length === 0) {
@@ -39,8 +39,8 @@ export function SiguienteView({ list, pointerIndex, setPointerIndex }) {
             <span className={`tag estado-${cur.pagoEstado}`}>{pagoEstadoLabel(cur)}</span>
           )}
         </div>
-        <div className="contact-row"><b>Alumno:</b> {cur.whatsappAlumno || '—'}</div>
-        <div className="contact-row"><b>Contrata:</b> {cur.whatsappContrata || '—'}</div>
+        <ContactRow label="Alumno" tel={cur.whatsappAlumno} />
+        <ContactRow label="Contrata" tel={cur.whatsappContrata} />
         {cur.registradoPor && (
           <div className="contact-row"><b>Registró:</b> {REGISTRADORES[cur.registradoPor] || cur.registradoPor}</div>
         )}
@@ -81,5 +81,17 @@ export function SiguienteView({ list, pointerIndex, setPointerIndex }) {
         </>
       )}
     </>
+  );
+}
+
+function ContactRow({ label, tel }) {
+  const link = waLink(tel);
+  return (
+    <div className="contact-row">
+      <span><b>{label}:</b> {tel || '—'}</span>
+      {link && (
+        <a className="wa-btn" href={link} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      )}
+    </div>
   );
 }

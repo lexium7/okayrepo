@@ -205,7 +205,7 @@ html, body {
 .tag.pago-efectivo { background: #E4EFE2; color: #2F5233; }
 .tag.pago-tarjeta { background: var(--sky); color: var(--navy-deep); }
 
-.contact-row { font-size: 13px; color: var(--muted); margin-top: 10px; }
+.contact-row { font-size: 13px; color: var(--muted); margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; }
 .contact-row b { color: var(--ink); font-weight: 600; }
 
 .nav-buttons { display: flex; gap: 10px; margin-top: 18px; }
@@ -519,3 +519,13 @@ html, body {
 .tag.estado-liquidado { background: #CDEBC7; color: #1F5A17; }
 .tag.tag-sm { display: inline-block; margin-top: 4px; padding: 2px 8px; font-size: 11px; }
 .tag.estado-cortesia { background: #E7D6F2; color: #4F2A6B; }
+.wa-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #25D366;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+}

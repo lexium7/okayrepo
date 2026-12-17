@@ -514,3 +514,6 @@ html, body {
   pointer-events: none;
 }
 .cropper-zoom { width: 100%; margin: 14px 0 4px; accent-color: var(--navy); }
+
+.tag.estado-anticipo { background: #F6D7A7; color: #7A4B00; }
+.tag.estado-liquidado { background: #CDEBC7; color: #1F5A17; }

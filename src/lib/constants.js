@@ -24,3 +24,9 @@ export const DIA_OTROS = 'otros';
 export function diaDe(s) {
   return DIAS.some((d) => d.key === s.dia) ? s.dia : DIA_OTROS;
 }
+
+// Estado de pago que viene del Google Form (registros importados).
+export const PAGO_ESTADO = {
+  anticipo: 'Debe 50%',
+  liquidado: 'Liquidado',
+};

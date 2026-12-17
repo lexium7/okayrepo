@@ -518,3 +518,4 @@ html, body {
 .tag.estado-anticipo { background: #F6D7A7; color: #7A4B00; }
 .tag.estado-liquidado { background: #CDEBC7; color: #1F5A17; }
 .tag.tag-sm { display: inline-block; margin-top: 4px; padding: 2px 8px; font-size: 11px; }
+.tag.estado-cortesia { background: #E7D6F2; color: #4F2A6B; }

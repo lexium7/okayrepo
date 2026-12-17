@@ -1,5 +1,5 @@
 import { SeatBadge } from '../components/SeatBadge';
-import { SERVICIOS, REGISTRADORES, PAGO_ESTADO, initials } from '../lib/constants';
+import { SERVICIOS, REGISTRADORES, pagoEstadoLabel, initials } from '../lib/constants';
 
 export function SiguienteView({ list, pointerIndex, setPointerIndex }) {
   if (list.length === 0) {
@@ -36,7 +36,7 @@ export function SiguienteView({ list, pointerIndex, setPointerIndex }) {
             <span className={`tag pago-${cur.pago}`}>{cur.pago === 'tarjeta' ? 'Tarjeta' : 'Efectivo'}</span>
           )}
           {cur.pagoEstado && (
-            <span className={`tag estado-${cur.pagoEstado}`}>{PAGO_ESTADO[cur.pagoEstado] || cur.pagoEstado}</span>
+            <span className={`tag estado-${cur.pagoEstado}`}>{pagoEstadoLabel(cur)}</span>
           )}
         </div>
         <div className="contact-row"><b>Alumno:</b> {cur.whatsappAlumno || '—'}</div>

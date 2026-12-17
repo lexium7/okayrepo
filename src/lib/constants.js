@@ -25,8 +25,16 @@ export function diaDe(s) {
   return DIAS.some((d) => d.key === s.dia) ? s.dia : DIA_OTROS;
 }
 
-// Estado de pago que viene del Google Form (registros importados).
+// Viene del Ops Dashboard (confirmed_status): full / advance / gifted.
 export const PAGO_ESTADO = {
   anticipo: 'Debe 50%',
   liquidado: 'Liquidado',
+  cortesia: 'Cortesía',
 };
+
+export function pagoEstadoLabel(s) {
+  if (s.pagoEstado === 'anticipo' && s.pagoDebe) {
+    return `Debe $${Number(s.pagoDebe).toLocaleString('es-MX')}`;
+  }
+  return PAGO_ESTADO[s.pagoEstado] || s.pagoEstado;
+}
